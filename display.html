@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE FLOOR — شاشة العرض</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#FFD700;--dark:#07070f;--blue:#0055ff;--blue2:#001d7a;--red:#ff2244;--green:#00e87a;--panel:rgba(255,255,255,0.05);--border:rgba(255,215,0,0.2);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);color:#fff;font-family:'Tajawal',sans-serif;}
+
+/* ── WAITING ── */
+#s-waiting{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:var(--dark);}
+.logo-pulse{font-family:'Bebas Neue',sans-serif;font-size:min(12vw,110px);color:var(--gold);letter-spacing:14px;animation:lp 3s ease infinite alternate;}
+@keyframes lp{from{text-shadow:0 0 30px rgba(255,215,0,.3)}to{text-shadow:0 0 80px rgba(255,215,0,.9),0 0 140px rgba(255,165,0,.4)}}
+#s-waiting p{color:rgba(255,255,255,.4);font-size:1.3rem;letter-spacing:3px;}
+
+/* ── GRID ── */
+#s-grid{position:fixed;inset:0;display:none;flex-direction:column;}
+#grid-header{background:linear-gradient(90deg,var(--blue2),var(--dark),var(--blue2));border-bottom:2px solid var(--gold);padding:8px 30px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+#grid-header .logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold);letter-spacing:6px;}
+#grid-header .info{color:rgba(255,255,255,.5);font-size:.95rem;}
+#grid-header .info span{color:var(--gold);font-weight:900;}
+#grid-body{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;}
+#the-grid{display:grid;gap:10px;width:100%;height:100%;max-width:1200px;}
+.gcell{border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.12);transition:all .4s;}
+.gcell .sb{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.7);color:var(--gold);font-size:.78rem;font-weight:900;padding:2px 7px;border-radius:8px;border:1px solid var(--gold);}
+.gcell .ci{font-size:min(3vw,2.2rem);}
+.gcell .pn{font-size:min(1.8vw,1rem);font-weight:900;color:#fff;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.8);padding:0 4px;}
+.gcell .pl{font-size:min(1.2vw,.7rem);color:rgba(255,255,255,.7);background:rgba(0,0,0,.4);padding:2px 8px;border-radius:10px;}
+.gcell.elim{filter:grayscale(1) brightness(.3);}
+.gcell.elim::after{content:'✕';position:absolute;font-size:min(6vw,3.5rem);color:rgba(255,255,255,.2);}
+.gcell.highlight{box-shadow:0 0 0 4px var(--gold),0 0 40px rgba(255,215,0,.5)!important;animation:hl .8s ease infinite alternate;}
+@keyframes hl{from{box-shadow:0 0 0 3px var(--gold)}to{box-shadow:0 0 0 5px var(--gold),0 0 50px rgba(255,215,0,.6)}}
+
+/* ── RANDOMIZER ── */
+#s-rand{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--dark);}
+#s-rand h2{font-size:1.3rem;color:rgba(255,255,255,.4);letter-spacing:5px;text-transform:uppercase;}
+#spin-el{font-family:'Bebas Neue',sans-serif;font-size:min(15vw,9rem);color:var(--gold);text-align:center;text-shadow:0 0 40px rgba(255,215,0,.7);animation:sf .1s infinite;}
+#spin-el.done{animation:none;font-size:min(17vw,11rem);text-shadow:0 0 80px rgba(255,215,0,1),0 0 120px rgba(255,165,0,.5);}
+@keyframes sf{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* ── COUNTDOWN ── */
+#s-countdown{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(0,0,0,.92);}
+#s-countdown .cd-vs{display:flex;align-items:center;gap:24px;margin-bottom:8px;}
+#s-countdown .cd-name{font-family:'Bebas Neue',sans-serif;font-size:min(6vw,3.5rem);color:#fff;text-align:center;}
+#s-countdown .cd-vs-txt{font-family:'Bebas Neue',sans-serif;font-size:min(5vw,3rem);color:var(--gold);}
+#s-countdown .cd-cat{color:rgba(255,255,255,.5);font-size:1.1rem;letter-spacing:3px;margin-bottom:20px;}
+#cd-num{font-family:'Bebas Neue',sans-serif;font-size:min(30vw,18rem);color:var(--gold);line-height:1;text-shadow:0 0 60px rgba(255,215,0,.8);animation:cdp .9s ease infinite alternate;}
+@keyframes cdp{from{transform:scale(1)}to{transform:scale(1.08)}}
+#s-countdown .go{font-family:'Bebas Neue',sans-serif;font-size:min(20vw,12rem);color:var(--green);text-shadow:0 0 60px rgba(0,232,122,.8);}
+
+/* ── DUEL ── */
+#s-duel{position:fixed;inset:0;display:none;flex-direction:column;}
+#duel-cat-bar{background:linear-gradient(135deg,var(--blue2),#000d44);border-bottom:3px solid var(--gold);padding:10px 30px;display:flex;align-items:center;justify-content:center;gap:14px;flex-shrink:0;}
+#duel-cat-bar .dci{font-size:2rem;}
+#duel-cat-bar .dcn{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold);letter-spacing:5px;}
+#duel-mid{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden;}
+#d-img{max-height:100%;max-width:100%;object-fit:contain;border-radius:16px;box-shadow:0 0 60px rgba(0,0,0,.8);display:none;}
+#d-ph{width:260px;height:260px;background:var(--panel);border:2px dashed var(--border);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+#d-ph .phi{font-size:4.5rem;}
+#d-ph p{color:rgba(255,255,255,.35);font-size:1rem;}
+#d-qbox{display:none;flex-direction:column;align-items:center;gap:26px;width:100%;max-width:950px;}
+#d-qtxt{font-size:min(3.5vw,2.4rem);font-weight:900;text-align:center;color:#fff;line-height:1.4;}
+#d-opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;}
+.ocard{background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:18px 22px;font-size:min(2.5vw,1.3rem);font-weight:700;color:#fff;font-family:'Tajawal',sans-serif;text-align:center;transition:all .4s;}
+.ocard.correct{background:rgba(0,232,122,.18);border-color:var(--green);color:var(--green);box-shadow:0 0 30px rgba(0,232,122,.3);}
+#ans-ov{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+#ans-ov.show{display:flex;}
+#ans-ov .al{font-size:1.1rem;color:rgba(255,255,255,.45);letter-spacing:4px;}
+#ans-ov .at{font-family:'Bebas Neue',sans-serif;font-size:min(8vw,5rem);color:var(--gold);text-shadow:0 0 40px rgba(255,215,0,.9);text-align:center;}
+
+/* ── TIMERS ── */
+#duel-timers{display:flex;flex-shrink:0;border-top:2px solid rgba(255,255,255,.07);background:linear-gradient(180deg,#0c0c1a,#04040a);}
+.tp{flex:1;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;}
+.tp.tl{flex-direction:row-reverse;border-left:4px solid transparent;}
+.tp.tr{border-right:4px solid transparent;}
+.tp-info .tpn{font-size:min(3vw,1.7rem);font-weight:900;text-transform:uppercase;letter-spacing:2px;}
+.tp-info .tpsq{font-size:.8rem;color:rgba(255,255,255,.4);}
+.tp-t{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.tnum{font-family:'Bebas Neue',sans-serif;font-size:min(7vw,4.5rem);line-height:1;color:var(--gold);transition:color .3s;}
+.tnum.w{color:#ff8800;}
+.tnum.d{color:var(--red);animation:dp .5s infinite alternate;}
+@keyframes dp{from{opacity:1}to{opacity:.4;text-shadow:0 0 20px var(--red);}}
+.tbw{width:110px;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.tbar{height:100%;border-radius:3px;transition:width 1s linear,background .3s;}
+
+/* ── WINNER ── */
+#s-winner{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--dark);}
+.wglow{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,215,0,.12) 0%,transparent 65%);}
+#s-winner .wcr{font-size:5rem;animation:wb 1s ease infinite alternate;z-index:1;}
+@keyframes wb{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+#s-winner .wtt{font-size:1.3rem;color:rgba(255,255,255,.45);letter-spacing:8px;z-index:1;}
+#s-winner .wnm{font-family:'Bebas Neue',sans-serif;font-size:min(14vw,9rem);color:var(--gold);text-shadow:0 0 60px rgba(255,215,0,.9);z-index:1;}
+#s-winner .wsq{font-size:1.3rem;color:rgba(255,255,255,.35);z-index:1;}
+
+/* FLASH */
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:9999;transition:opacity .15s;}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+
+<!-- WAITING -->
+<div id="s-waiting">
+  <div class="logo-pulse">THE FLOOR</div>
+  <p>في انتظار بدء اللعبة...</p>
+</div>
+
+<!-- GRID -->
+<div id="s-grid">
+  <div id="grid-header">
+    <div class="logo">THE FLOOR</div>
+    <div class="info">الجولة <span id="d-round">1</span> &nbsp;|&nbsp; لاعبون: <span id="d-alive">0</span></div>
+    <div style="width:120px"></div>
+  </div>
+  <div id="grid-body"><div id="the-grid"></div></div>
+</div>
+
+<!-- RANDOMIZER -->
+<div id="s-rand">
+  <h2>القرعة العشوائية</h2>
+  <div id="spin-el">؟</div>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="s-countdown">
+  <div class="cd-vs">
+    <div class="cd-name" id="cd-nameA"></div>
+    <div class="cd-vs-txt">VS</div>
+    <div class="cd-name" id="cd-nameB"></div>
+  </div>
+  <div class="cd-cat" id="cd-cat"></div>
+  <div id="cd-num">5</div>
+</div>
+
+<!-- DUEL -->
+<div id="s-duel">
+  <div id="duel-cat-bar">
+    <span class="dci" id="d-cat-icon">🏆</span>
+    <span class="dcn" id="d-cat-name">الفئة</span>
+  </div>
+  <div id="duel-mid">
+    <img id="d-img" src="" alt=""/>
+    <div id="d-ph"><div class="phi" id="d-phi">⏳</div><p id="d-pht">جاري التحميل...</p></div>
+    <div id="d-qbox">
+      <div id="d-qtxt"></div>
+      <div id="d-opts"></div>
+    </div>
+    <div id="ans-ov"><div class="al">الإجابة الصحيحة</div><div class="at" id="ans-txt"></div></div>
+  </div>
+  <div id="duel-timers">
+    <div class="tp tl" id="tp-l">
+      <div class="tp-info"><div class="tpn" id="tl-name">أ</div><div class="tpsq" id="tl-sq">0 مربع</div></div>
+      <div class="tp-t"><div class="tnum" id="tl-num">45</div><div class="tbw"><div class="tbar" id="tl-bar" style="width:100%;background:var(--gold)"></div></div></div>
+    </div>
+    <div style="width:2px;background:rgba(255,255,255,.07);align-self:stretch"></div>
+    <div class="tp tr" id="tp-r">
+      <div class="tp-info"><div class="tpn" id="tr-name">ب</div><div class="tpsq" id="tr-sq">0 مربع</div></div>
+      <div class="tp-t"><div class="tnum" id="tr-num">45</div><div class="tbw"><div class="tbar" id="tr-bar" style="width:100%;background:var(--gold)"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- WINNER -->
+<div id="s-winner">
+  <div class="wglow"></div>
+  <div class="wcr">👑</div>
+  <div class="wtt">الفائز</div>
+  <div class="wnm" id="w-name">—</div>
+  <div class="wsq" id="w-sq"></div>
+</div>
+
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getDatabase,ref,onValue}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+const CONFIG={apiKey:"AIzaSyCdnAciA_aWCg0Sg22ap_DM-S-QzfkCLPQ",authDomain:"thefloor-game.firebaseapp.com",databaseURL:"https://thefloor-game-default-rtdb.firebaseio.com",projectId:"thefloor-game",storageBucket:"thefloor-game.firebasestorage.app",messagingSenderId:"799570902426",appId:"1:799570902426:web:36dbe37260d319f86fce23"};
+const app=initializeApp(CONFIG);
+const db=getDatabase(app);
+
+// ── SYNC ──
+onValue(ref(db,'game/state'),snap=>{
+  const s=snap.val();
+  if(s) handleState(s);
+});
+
+// ── PLAYERS ──
+let players=[];
+const CATS={cars:{label:'سيارات',icon:'🚗',type:'image'},food:{label:'أكل',icon:'🍕',type:'image'},sports:{label:'رياضة',icon:'⚽',type:'image'},movies:{label:'أفلام',icon:'🎬',type:'image'},history:{label:'تاريخ',icon:'🏺',type:'text'},geo:{label:'جغرافيا',icon:'🌍',type:'text'},science:{label:'علوم',icon:'🔬',type:'text'},art:{label:'فن وثقافة',icon:'🎨',type:'text'}};
+const COLORS=['#E63946','#2196F3','#4CAF50','#FF9800','#9C27B0','#00BCD4','#F06292','#8BC34A'];
+const MAX_T=45;
+let timerInterval=null,tA=MAX_T,tB=MAX_T,activeTimer='both';
+let spinInt=null,cdInt=null;
+
+function show(id){
+  ['s-waiting','s-grid','s-rand','s-countdown','s-duel','s-winner'].forEach(s=>document.getElementById(s).style.display='none');
+  const el=document.getElementById(id);
+  el.style.display='flex';
+}
+
+function handleState(s){
+  switch(s.screen){
+    case'waiting': show('s-waiting'); break;
+    case'grid':
+      players=s.players||[];
+      buildGrid();
+      show('s-grid');
+      document.getElementById('d-round').textContent=s.round||1;
+      document.getElementById('d-alive').textContent=players.filter(p=>!p.eliminated).length;
+      break;
+    case'rand': show('s-rand'); startSpin(s.randResult,s.players); break;
+    case'countdown': startCountdown(s); break;
+    case'duel':
+      players=s.players||[];
+      startDuel(s);
+      break;
+    case'timer':
+      activeTimer=s.activeTimer;
+      break;
+    case'next':
+      clearAnsOv();
+      loadContent(s.duel,s.item);
+      updateItemCount(s);
+      break;
+    case'reveal': showReveal(s.answer); break;
+    case'win':
+      players=s.players||[];
+      handleWin(s);
+      break;
+    case'over': showWinner(s); break;
+  }
+}
+
+// GRID
+function buildGrid(){
+  const n=players.length;
+  const cols=n<=4?2:n<=6?3:4;
+  const g=document.getElementById('the-grid');
+  g.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  g.style.gridTemplateRows=`repeat(${Math.ceil(n/cols)},1fr)`;
+  g.innerHTML='';
+  players.forEach(p=>{
+    const cat=CATS[p.category]||CATS.history;
+    const c=document.createElement('div');
+    c.className='gcell'+(p.eliminated?' elim':'');
+    c.id='gc-'+p.id;
+    c.style.background=p.color;
+    c.innerHTML=`<div class="sb">${p.squares}</div><div class="ci">${cat.icon}</div><div class="pn">${p.name}</div><div class="pl">${cat.label}</div>`;
+    g.appendChild(c);
+  });
+}
+
+// SPIN
+function startSpin(result,ps){
+  players=ps||players;
+  const el=document.getElementById('spin-el');
+  el.classList.remove('done');
+  if(spinInt) clearInterval(spinInt);
+  const names=players.filter(p=>!p.eliminated).map(p=>p.name);
+  let c=0;
+  spinInt=setInterval(()=>{
+    el.textContent=names[Math.floor(Math.random()*names.length)];
+    c++;
+    if(c>=30){clearInterval(spinInt);el.textContent=result||names[0];el.classList.add('done');}
+  },80);
+}
+
+// COUNTDOWN
+function startCountdown(s){
+  show('s-countdown');
+  document.getElementById('cd-nameA').textContent=s.duel?.nameA||'';
+  document.getElementById('cd-nameB').textContent=s.duel?.nameB||'';
+  const cat=CATS[s.duel?.catKey]||{};
+  document.getElementById('cd-cat').textContent=(cat.icon||'')+'  '+cat.label;
+  let n=5;
+  const numEl=document.getElementById('cd-num');
+  numEl.className='';
+  numEl.textContent=n;
+  if(cdInt) clearInterval(cdInt);
+  cdInt=setInterval(()=>{
+    n--;
+    if(n>0){numEl.textContent=n;}
+    else if(n===0){numEl.innerHTML='<span class="go">GO!</span>';}
+    else{clearInterval(cdInt);}
+  },1000);
+}
+
+// DUEL
+function startDuel(s){
+  show('s-duel');
+  const pA=players.find(p=>p.id===s.duel.pAid);
+  const pB=players.find(p=>p.id===s.duel.pBid);
+  if(!pA||!pB) return;
+  const cat=CATS[pB.category]||CATS.history;
+  document.getElementById('d-cat-icon').textContent=cat.icon;
+  document.getElementById('d-cat-name').textContent=cat.label;
+  document.getElementById('tl-name').textContent=pA.name;
+  document.getElementById('tr-name').textContent=pB.name;
+  document.getElementById('tl-sq').textContent=pA.squares+' مربع';
+  document.getElementById('tr-sq').textContent=pB.squares+' مربع';
+  document.getElementById('tp-l').style.borderColor=pA.color;
+  document.getElementById('tp-r').style.borderColor=pB.color;
+  tA=MAX_T; tB=MAX_T; activeTimer='both';
+  setT('l',tA); setT('r',tB);
+  clearAnsOv();
+  loadContent(s.duel,s.item);
+  startTimers();
+}
+
+function loadContent(duel,item){
+  if(!item) return;
+  const pB=players.find(p=>p.id===duel?.pBid);
+  const cat=CATS[pB?.category]||CATS.history;
+  const img=document.getElementById('d-img');
+  const ph=document.getElementById('d-ph');
+  const qb=document.getElementById('d-qbox');
+  if(cat.type==='image'){
+    qb.style.display='none'; ph.style.display='flex'; img.style.display='none';
+    document.getElementById('d-phi').textContent='⏳';
+    document.getElementById('d-pht').textContent='جاري التحميل...';
+    if(item.url){
+      img.onload=()=>{ph.style.display='none';img.style.display='block';};
+      img.onerror=()=>{document.getElementById('d-phi').textContent='❓';document.getElementById('d-pht').textContent=item.answer||'؟';};
+      img.src=item.url;
+    }
+  } else {
+    img.style.display='none'; ph.style.display='none'; qb.style.display='flex';
+    document.getElementById('d-qtxt').textContent=item.q||'';
+    const opts=document.getElementById('d-opts');
+    opts.innerHTML='';
+    (item.options||[]).forEach(o=>{
+      const d=document.createElement('div');
+      d.className='ocard'; d.textContent=o; opts.appendChild(d);
+    });
+  }
+}
+
+function startTimers(){
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    if(activeTimer==='pause') return;
+    if(activeTimer==='left'||activeTimer==='both'){tA=Math.max(0,tA-1);setT('l',tA);}
+    if(activeTimer==='right'||activeTimer==='both'){tB=Math.max(0,tB-1);setT('r',tB);}
+  },1000);
+}
+
+function setT(side,val){
+  const n=document.getElementById('t'+side+'-num');
+  const b=document.getElementById('t'+side+'-bar');
+  n.textContent=val;
+  n.className='tnum'+(val>20?'':val>10?' w':' d');
+  b.style.width=(val/MAX_T*100)+'%';
+  b.style.background=val>20?'var(--gold)':val>10?'#ff8800':'var(--red)';
+}
+
+function clearAnsOv(){document.getElementById('ans-ov').classList.remove('show');}
+function showReveal(ans){
+  document.getElementById('ans-txt').textContent=ans;
+  document.getElementById('ans-ov').classList.add('show');
+  setTimeout(clearAnsOv,3500);
+}
+
+function handleWin(s){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  buildGrid();
+  doFlash();
+}
+
+function showWinner(s){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  document.getElementById('w-name').textContent=s.winnerName||'';
+  document.getElementById('w-sq').textContent=(s.winnerSq||0)+' مربع في حوزته';
+  show('s-winner');
+}
+
+function doFlash(){
+  const f=document.getElementById('flash');
+  f.style.background='rgba(0,232,122,.3)';f.style.opacity='1';
+  setTimeout(()=>f.style.opacity='0',400);
+}
+
+function updateItemCount(s){}
+</script>
+</body>
+</html>

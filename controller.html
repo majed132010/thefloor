@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>THE FLOOR — تحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#FFD700;--dark:#08080f;--blue:#0055ff;--blue2:#001d7a;--red:#ff2244;--green:#00e87a;--panel:rgba(255,255,255,0.06);--border:rgba(255,215,0,0.22);}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--dark);color:#fff;font-family:'Tajawal',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* NAV */
+.nav{background:linear-gradient(135deg,var(--blue2),#000d33);border-bottom:2px solid var(--gold);padding:12px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
+.nav .logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--gold);letter-spacing:4px;}
+.nav .sub{font-size:.8rem;color:rgba(255,255,255,.45);margin-right:auto;}
+.nav .qr-btn{background:rgba(255,215,0,.12);border:1px solid var(--border);border-radius:10px;color:var(--gold);font-family:'Tajawal',sans-serif;font-size:.85rem;font-weight:700;padding:7px 14px;cursor:pointer;}
+
+/* PAGES */
+.page{display:none;padding:14px;} .page.on{display:block;}
+
+/* CARD */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;}
+.card h3{font-size:1rem;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+
+/* INPUTS */
+input[type=text],select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;color:#fff;font-family:'Tajawal',sans-serif;font-size:.95rem;outline:none;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,select:focus{border-color:var(--gold);}
+select option{background:#1a1a2e;}
+.row{display:flex;gap:8px;align-items:center;}
+.row input,.row select{margin-bottom:0;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:12px;padding:12px 16px;font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-bottom:8px;}
+.btn:active{transform:scale(.96);}
+.btn:last-child{margin-bottom:0;}
+.bg{background:linear-gradient(135deg,var(--gold),#ffa500);color:#000;}
+.bb{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;}
+.bn{background:linear-gradient(135deg,var(--green),#009944);color:#fff;}
+.br{background:linear-gradient(135deg,var(--red),#880022);color:#fff;}
+.bgr{background:rgba(255,255,255,.1);color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.13);}
+.bor{background:transparent;border:2px solid var(--red);color:var(--red);}
+.sm{padding:8px 14px;font-size:.85rem;width:auto;margin-bottom:0;flex-shrink:0;}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.t2 .btn{margin-bottom:0;}
+
+/* PLAYER CHIP */
+.pchip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:10px;padding:9px 12px;margin-bottom:7px;border:1px solid rgba(255,255,255,.09);}
+.pchip .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.pchip .pn{flex:1;font-weight:700;font-size:.93rem;}
+.pchip .pc{font-size:.73rem;color:rgba(255,255,255,.5);background:rgba(255,255,255,.07);padding:2px 8px;border-radius:8px;}
+.pchip .rx{background:none;border:none;color:var(--red);font-size:1.25rem;cursor:pointer;padding:2px 5px;line-height:1;}
+
+/* PLAYER GRID */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.psbtn{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);border-radius:12px;padding:11px 8px;cursor:pointer;text-align:center;transition:all .18s;font-family:'Tajawal',sans-serif;}
+.psbtn:active{transform:scale(.95);}
+.psbtn.sel{border-color:var(--gold);background:rgba(255,215,0,.09);}
+.psbtn.elim{opacity:.28;pointer-events:none;}
+.psbtn .psn{font-weight:700;font-size:.88rem;color:#fff;}
+.psbtn .psc{font-size:.7rem;color:rgba(255,255,255,.48);}
+.psbtn .pss{font-size:.73rem;color:var(--gold);}
+
+/* DUEL HEADER */
+.dh{background:rgba(255,215,0,.07);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;text-align:center;}
+.dh .dvs{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:5px;}
+.dh .dtag{background:rgba(255,255,255,.1);padding:6px 14px;border-radius:20px;font-weight:900;font-size:.95rem;}
+.dh .dvstxt{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--gold);}
+.dh .dcat{font-size:.83rem;color:rgba(255,255,255,.48);}
+
+/* ITEM COUNTER */
+.ict{text-align:center;font-size:.83rem;color:rgba(255,255,255,.38);margin-bottom:7px;}
+.ict span{color:var(--gold);font-weight:700;}
+
+/* STATUS BAR */
+.sbar{background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.07);padding:9px 16px;font-size:.78rem;color:rgba(255,255,255,.38);text-align:center;position:sticky;bottom:0;}
+.sbar strong{color:var(--gold);}
+
+/* QR MODAL */
+#qr-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:18px;}
+#qr-modal.on{display:flex;}
+#qr-modal .qr-box{background:#fff;padding:16px;border-radius:16px;}
+#qr-modal p{color:rgba(255,255,255,.6);font-size:.95rem;text-align:center;max-width:280px;}
+#qr-modal .close-qr{background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:8px 24px;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:1rem;}
+
+/* TOAST */
+#toast{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);color:#fff;padding:9px 20px;border-radius:18px;font-size:.88rem;opacity:0;transition:opacity .3s;z-index:500;white-space:nowrap;border:1px solid rgba(255,255,255,.13);pointer-events:none;}
+#toast.on{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- QR MODAL -->
+<div id="qr-modal">
+  <div class="qr-box"><canvas id="qr-canvas"></canvas></div>
+  <p id="qr-url-txt">رابط شاشة العرض</p>
+  <button class="close-qr" onclick="closeQR()">إغلاق</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="logo">THE FLOOR</div>
+  <div class="sub" id="nav-sub">إعداد اللعبة</div>
+  <button class="qr-btn" onclick="openQR()">📱 باركود العرض</button>
+</nav>
+
+<!-- ══════ SETUP PAGE ══════ -->
+<div class="page on" id="pg-setup">
+  <div class="card">
+    <h3>➕ إضافة لاعب</h3>
+    <input type="text" id="inp-name" placeholder="اسم اللاعب" maxlength="15"/>
+    <div class="row">
+      <select id="inp-cat" style="margin-bottom:0">
+        <option value="cars">🚗 سيارات</option>
+        <option value="food">🍕 أكل</option>
+        <option value="sports">⚽ رياضة</option>
+        <option value="movies">🎬 أفلام والمعالم</option>
+        <option value="history">🏺 تاريخ</option>
+        <option value="geo">🌍 جغرافيا</option>
+        <option value="science">🔬 علوم</option>
+        <option value="art">🎨 فن وثقافة</option>
+      </select>
+      <button class="btn bg sm" onclick="addPlayer()">إضافة</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>👥 اللاعبون (<span id="p-cnt">0</span>)</h3>
+    <div id="p-list"><p style="color:rgba(255,255,255,.28);text-align:center;padding:8px;font-size:.88rem">أضف 4 لاعبين على الأقل</p></div>
+  </div>
+  <button class="btn bg" id="start-btn" onclick="startGame()" disabled>🚀 ابدأ اللعبة</button>
+</div>
+
+<!-- ══════ GAME PAGE ══════ -->
+<div class="page" id="pg-game">
+
+  <!-- SELECT PHASE -->
+  <div id="ph-sel">
+    <div class="card">
+      <h3>🎲 القرعة</h3>
+      <button class="btn bg" onclick="doRand()">🎰 اختيار عشوائي</button>
+      <p style="text-align:center;color:rgba(255,255,255,.28);font-size:.8rem;margin:4px 0 8px">أو اختر يدوياً</p>
+    </div>
+    <div class="card">
+      <h3>👤 المتحدي — اللاعب أ</h3>
+      <div class="pgrid" id="ga"></div>
+    </div>
+    <div class="card" id="card-b" style="display:none">
+      <h3>🎯 المتحدَى — اللاعب ب</h3>
+      <div class="pgrid" id="gb"></div>
+    </div>
+    <button class="btn bb" id="conf-btn" onclick="confirmDuel()" style="display:none">⚔️ ابدأ المبارزة</button>
+  </div>
+
+  <!-- DUEL PHASE -->
+  <div id="ph-duel" style="display:none">
+    <div class="dh">
+      <div class="dvs">
+        <div class="dtag" id="c-pA">—</div>
+        <div class="dvstxt">VS</div>
+        <div class="dtag" id="c-pB">—</div>
+      </div>
+      <div class="dcat" id="c-cat">—</div>
+    </div>
+
+    <!-- Image controls -->
+    <div id="ctrl-img" style="display:none">
+      <div class="ict">الصورة <span id="img-cur">1</span> من <span id="img-tot">10</span></div>
+      <div class="card">
+        <h3>🖼️ الصور</h3>
+        <button class="btn bb" onclick="nextItem()">⏭️ التالية / Pass</button>
+        <button class="btn bn" onclick="revealAns()">✅ الإجابة</button>
+      </div>
+    </div>
+
+    <!-- Text controls -->
+    <div id="ctrl-txt" style="display:none">
+      <div class="ict">السؤال <span id="q-cur">1</span> من <span id="q-tot">10</span></div>
+      <div class="card">
+        <h3>📝 الأسئلة</h3>
+        <button class="btn bb" onclick="nextItem()">⏭️ التالي / Pass</button>
+        <button class="btn bn" onclick="revealAns()">✅ الإجابة</button>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="card">
+      <h3>⏱️ العداد</h3>
+      <div class="t2">
+        <button class="btn bb" onclick="setTimer('left')" id="tb-l">▶️ —</button>
+        <button class="btn bb" onclick="setTimer('right')" id="tb-r">▶️ —</button>
+      </div>
+      <div class="t2">
+        <button class="btn bgr" onclick="setTimer('both')">▶️▶️ كلاهما</button>
+        <button class="btn bgr" onclick="setTimer('pause')">⏸️ وقف</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="card">
+      <h3>🏆 النتيجة</h3>
+      <button class="btn bn" onclick="declareWin('A')" id="wb-a">🥇 فاز <span id="wn-a">—</span></button>
+      <button class="btn bor" onclick="declareWin('B')" id="wb-b">🥇 فاز <span id="wn-b">—</span></button>
+    </div>
+  </div>
+
+  <!-- OVER PHASE -->
+  <div id="ph-over" style="display:none">
+    <div class="card" style="text-align:center">
+      <h3 style="justify-content:center">🏆 انتهت اللعبة!</h3>
+      <p style="margin-bottom:14px;color:rgba(255,255,255,.45)">لعبة جديدة؟</p>
+      <button class="btn bg" onclick="resetGame()">🔄 لعبة جديدة</button>
+    </div>
+  </div>
+
+</div><!-- /pg-game -->
+
+<div class="sbar">الجولة <strong id="c-round">1</strong> · اللاعبون: <strong id="c-alive">0</strong></div>
+
+<!-- QR LIB -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getDatabase,ref,set,update}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+// ══ FIREBASE CONFIG ══
+const CONFIG={
+  apiKey:"AIzaSyCdnAciA_aWCg0Sg22ap_DM-S-QzfkCLPQ",
+  authDomain:"thefloor-game.firebaseapp.com",
+  databaseURL:"https://thefloor-game-default-rtdb.firebaseio.com",
+  projectId:"thefloor-game",
+  storageBucket:"thefloor-game.firebasestorage.app",
+  messagingSenderId:"799570902426",
+  appId:"1:799570902426:web:36dbe37260d319f86fce23"
+};
+const app=initializeApp(CONFIG);
+const db=getDatabase(app);
+function push(data){set(ref(db,'game/state'),data);}
+
+// ══ DATA ══
+const COLORS=['#E63946','#2196F3','#4CAF50','#FF9800','#9C27B0','#00BCD4','#F06292','#8BC34A'];
+const CATS={
+  cars:{label:'سيارات',icon:'🚗',type:'image'},
+  food:{label:'أكل',icon:'🍕',type:'image'},
+  sports:{label:'رياضة',icon:'⚽',type:'image'},
+  movies:{label:'أفلام والمعالم',icon:'🎬',type:'image'},
+  history:{label:'تاريخ',icon:'🏺',type:'text'},
+  geo:{label:'جغرافيا',icon:'🌍',type:'text'},
+  science:{label:'علوم',icon:'🔬',type:'text'},
+  art:{label:'فن وثقافة',icon:'🎨',type:'text'},
+};
+
+const CONTENT={
+  cars:[
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/2020_Ferrari_SF90_Stradale%2C_front_8.6.20.jpg/800px-2020_Ferrari_SF90_Stradale%2C_front_8.6.20.jpg',answer:'فيراري SF90'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/2023_Porsche_911_GT3_RS%2C_front_8.11.22.jpg/800px-2023_Porsche_911_GT3_RS%2C_front_8.11.22.jpg',answer:'بورش 911 GT3'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/2021_BMW_M3_Competition_%28G80%29%2C_front_8.18.21.jpg/800px-2021_BMW_M3_Competition_%28G80%29%2C_front_8.18.21.jpg',answer:'BMW M3'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/2017_Lamborghini_Hurac%C3%A1n_LP_610-4_Spyder_%28facelift%2C_yellow%29%2C_front_7.28.19.jpg/800px-2017_Lamborghini_Hurac%C3%A1n_LP_610-4_Spyder_%28facelift%2C_yellow%29%2C_front_7.28.19.jpg',answer:'لامبورغيني هوراكان'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/2019_Mercedes-Benz_G_350d_AMG_Line_%28W463%2C_facelift%29%2C_front_8.8.19.jpg/800px-2019_Mercedes-Benz_G_350d_AMG_Line_%28W463%2C_facelift%29%2C_front_8.8.19.jpg',answer:'مرسيدس G-Class'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/2019_Ford_Mustang_GT_%28facelift%2C_black%29%2C_front_8.27.19.jpg/800px-2019_Ford_Mustang_GT_%28facelift%2C_black%29%2C_front_8.27.19.jpg',answer:'فورد موستانج'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/2019_Toyota_Camry_%28ASV70R%29_Ascent_sedan_%282019-10-18%29_01.jpg/800px-2019_Toyota_Camry_%28ASV70R%29_Ascent_sedan_%282019-10-18%29_01.jpg',answer:'تويوتا كامري'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/2020_Bugatti_Chiron_Sport_%28facelift%2C_blue-white%29%2C_front_8.12.20.jpg/800px-2020_Bugatti_Chiron_Sport_%28facelift%2C_blue-white%29%2C_front_8.12.20.jpg',answer:'بوغاتي شيرون'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/2019_Audi_RS6_Avant_%28C8%29%2C_front_8.14.19.jpg/800px-2019_Audi_RS6_Avant_%28C8%29%2C_front_8.14.19.jpg',answer:'أودي RS6'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/2021_McLaren_765LT_%28facelift%2C_papaya%29%2C_front_9.10.21.jpg/800px-2021_McLaren_765LT_%28facelift%2C_papaya%29%2C_front_9.10.21.jpg',answer:'ماكلارين 765LT'},
+  ],
+  food:[
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Pizza_Margherita_stu_spivack.jpg/800px-Pizza_Margherita_stu_spivack.jpg',answer:'بيتزا'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Hummus_from_The_Nile.jpg/800px-Hummus_from_The_Nile.jpg',answer:'حمص'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Shawarma%2C_Brixton.jpg/800px-Shawarma%2C_Brixton.jpg',answer:'شاورما'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Kabsa_saudi.jpg/800px-Kabsa_saudi.jpg',answer:'كبسة'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Falafel_balls.jpg/800px-Falafel_balls.jpg',answer:'فلافل'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Sushi_art.jpg/800px-Sushi_art.jpg',answer:'سوشي'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Spaghetti_bolognese_%28hozinja%29.jpg/800px-Spaghetti_bolognese_%28hozinja%29.jpg',answer:'سباغيتي بولونيز'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/600px-A_small_cup_of_coffee.JPG',answer:'قهوة'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Taco_filled_with_beef_and_cheese.jpg/800px-Taco_filled_with_beef_and_cheese.jpg',answer:'تاكو'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Mochi_confection.jpg/800px-Mochi_confection.jpg',answer:'موتشي'},
+  ],
+  sports:[
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Cristiano_Ronaldo_2018.jpg/600px-Cristiano_Ronaldo_2018.jpg',answer:'كريستيانو رونالدو'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Messi_vs_Nigeria_2018.jpg/600px-Messi_vs_Nigeria_2018.jpg',answer:'ليونيل ميسي'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Lebron_James_2014_NBA_Finals.jpg/600px-Lebron_James_2014_NBA_Finals.jpg',answer:'ليبرون جيمس'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Roger_Federer_at_2018_Wimbledon_%282%29.jpg/600px-Roger_Federer_at_2018_Wimbledon_%282%29.jpg',answer:'روجر فيدرر'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Michael_Jordan_in_2014.jpg/600px-Michael_Jordan_in_2014.jpg',answer:'مايكل جوردان'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Soccer_ball.svg/600px-Soccer_ball.svg.png',answer:'كرة قدم'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Basketball.png/600px-Basketball.png',answer:'كرة سلة'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Neymar_Junior_training_2017.jpg/600px-Neymar_Junior_training_2017.jpg',answer:'نيمار'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/East_Midlands_Derby_-_both_sets_of_fans_%28cropped%29.jpg/800px-East_Midlands_Derby_-_both_sets_of_fans_%28cropped%29.jpg',answer:'ملعب كرة قدم'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Roger_Federer_at_the_2012_Wimbledon_Championships_-_Rolex_Middle_Sunday.jpg/600px-Roger_Federer_at_the_2012_Wimbledon_Championships_-_Rolex_Middle_Sunday.jpg',answer:'تنس ويمبلدون'},
+  ],
+  movies:[
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/A_view_of_the_Hollywood_Sign.jpg/800px-A_view_of_the_Hollywood_Sign.jpg',answer:'لافتة هوليوود'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/800px-All_Gizah_Pyramids.jpg',answer:'أهرامات الجيزة'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Bidir_Taj_Mahal.jpg/800px-Bidir_Taj_Mahal.jpg',answer:'تاج محل'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/800px-Colosseo_2020.jpg',answer:'الكولوسيوم'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/800px-GoldenGateBridge-001.jpg',answer:'جسر البوابة الذهبية'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Eiffel_Tower_-_2023_-_Wikimedia_Commons.jpg/600px-Eiffel_Tower_-_2023_-_Wikimedia_Commons.jpg',answer:'برج إيفل'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Empire_State_Building_%28aerial_view%29.jpg/600px-Empire_State_Building_%28aerial_view%29.jpg',answer:'إمباير ستيت'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/600px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg',answer:'الموناليزا'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/800px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg',answer:'لوحة خلق آدم'},
+    {url:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Golden_Gate_Bridge_from_Battery_Spencer.jpg/800px-Golden_Gate_Bridge_from_Battery_Spencer.jpg',answer:'خليج سان فرانسيسكو'},
+  ],
+  history:[
+    {q:'من بنى الأهرامات؟',options:['الفراعنة المصريون','الرومان','اليونانيون','الفينيقيون'],answer:'الفراعنة المصريون'},
+    {q:'في أي عام وقعت معركة بدر؟',options:['624 م','632 م','610 م','656 م'],answer:'624 م'},
+    {q:'من هو مؤسس الدولة السعودية الأولى؟',options:['الإمام محمد بن سعود','الملك عبدالعزيز','الإمام تركي','الإمام فيصل'],answer:'الإمام محمد بن سعود'},
+    {q:'ما هي عاصمة الدولة العثمانية؟',options:['إسطنبول','أنقرة','بغداد','القاهرة'],answer:'إسطنبول'},
+    {q:'من اكتشف أمريكا؟',options:['كريستوفر كولومبس','ماجلان','فاسكو دي غاما','ابن بطوطة'],answer:'كريستوفر كولومبس'},
+    {q:'في أي قرن ظهرت الثورة الصناعية؟',options:['القرن 18','القرن 16','القرن 20','القرن 15'],answer:'القرن 18'},
+    {q:'من بنى مسجد قرطبة؟',options:['عبدالرحمن الداخل','موسى بن نصير','طارق بن زياد','يوسف بن تاشفين'],answer:'عبدالرحمن الداخل'},
+    {q:'متى سقطت الأندلس؟',options:['1492 م','1258 م','1187 م','1453 م'],answer:'1492 م'},
+    {q:'من قاد فتح القسطنطينية؟',options:['محمد الفاتح','صلاح الدين','طارق بن زياد','نور الدين زنكي'],answer:'محمد الفاتح'},
+    {q:'ما هو أقدم نص أدبي في التاريخ؟',options:['ملحمة جلجامش','الإلياذة','التوراة','المهابهاراتا'],answer:'ملحمة جلجامش'},
+  ],
+  geo:[
+    {q:'ما هي عاصمة أستراليا؟',options:['كانبيرا','سيدني','ملبورن','بريسبان'],answer:'كانبيرا'},
+    {q:'ما هو أطول نهر في العالم؟',options:['النيل','الأمازون','المسيسيبي','اليانغتسي'],answer:'النيل'},
+    {q:'كم عدد قارات العالم؟',options:['7','5','6','8'],answer:'7'},
+    {q:'ما هي أكبر دولة في العالم مساحةً؟',options:['روسيا','كندا','الصين','الولايات المتحدة'],answer:'روسيا'},
+    {q:'ما هي عاصمة البرازيل؟',options:['برازيليا','ساو باولو','ريو دي جانيرو','مناوس'],answer:'برازيليا'},
+    {q:'أعلى قمة جبلية في العالم؟',options:['إيفرست','K2','كليمنجارو','مون بلان'],answer:'إيفرست'},
+    {q:'ما هي أصغر دولة في العالم؟',options:['الفاتيكان','موناكو','سان مارينو','نورو'],answer:'الفاتيكان'},
+    {q:'أي محيط هو الأكبر؟',options:['الهادئ','الأطلسي','الهندي','المتجمد الشمالي'],answer:'الهادئ'},
+    {q:'ما هي البحيرة الأعمق في العالم؟',options:['بايكال','تيتيكاكا','تنجانيقا','فيكتوريا'],answer:'بايكال'},
+    {q:'كم تبلغ مساحة المملكة العربية السعودية تقريباً؟',options:['2.15 مليون كم²','1.5 مليون كم²','3 مليون كم²','800 ألف كم²'],answer:'2.15 مليون كم²'},
+  ],
+  science:[
+    {q:'ما هو رمز الذهب في الجدول الدوري؟',options:['Au','Ag','Al','Ar'],answer:'Au'},
+    {q:'كم سرعة الضوء تقريباً؟',options:['300,000 كم/ث','150,000 كم/ث','450,000 كم/ث','200,000 كم/ث'],answer:'300,000 كم/ث'},
+    {q:'ما هو العنصر الأكثر وفرة في الكون؟',options:['الهيدروجين','الأكسجين','الكربون','النيتروجين'],answer:'الهيدروجين'},
+    {q:'كم عدد عظام جسم الإنسان البالغ؟',options:['206','305','156','250'],answer:'206'},
+    {q:'ما هي درجة غليان الماء عند مستوى سطح البحر؟',options:['100°م','80°م','120°م','90°م'],answer:'100°م'},
+    {q:'كم عدد كروموسومات الإنسان؟',options:['46','23','48','44'],answer:'46'},
+    {q:'ما هو أصغر كوكب في المجموعة الشمسية؟',options:['عطارد','المريخ','الزهرة','بلوتو'],answer:'عطارد'},
+    {q:'من صاغ نظرية النسبية؟',options:['أينشتاين','نيوتن','هوكينج','بور'],answer:'أينشتاين'},
+    {q:'ما هي وحدة قياس القوة؟',options:['نيوتن','جول','واط','باسكال'],answer:'نيوتن'},
+    {q:'كم تبلغ درجة حرارة الشمس السطحية تقريباً؟',options:['5500°م','1000°م','10000°م','3000°م'],answer:'5500°م'},
+  ],
+  art:[
+    {q:'من رسم الموناليزا؟',options:['ليوناردو دا فينشي','ميكيلانجيلو','رافائيل','بيكاسو'],answer:'ليوناردو دا فينشي'},
+    {q:'من هو شاعر المليون؟',options:['نزار قباني','محمود درويش','أحمد شوقي','أمل دنقل'],answer:'نزار قباني'},
+    {q:'في أي بلد ولد موتسارت؟',options:['النمسا','ألمانيا','إيطاليا','فرنسا'],answer:'النمسا'},
+    {q:'من كتب رواية البؤساء؟',options:['فيكتور هوغو','فلوبير','موباسان','زولا'],answer:'فيكتور هوغو'},
+    {q:'من رسم لوحة صرخة؟',options:['إدفارد مونك','فان غوخ','كليمت','كاندينسكي'],answer:'إدفارد مونك'},
+    {q:'ما هي آلة شوبان الموسيقية الشهيرة؟',options:['البيانو','الكمان','الغيتار','الناي'],answer:'البيانو'},
+    {q:'من صنع تمثال الحرية؟',options:['فريدريك أوغست بارتولدي','رودان','ميكيلانجيلو','برنيني'],answer:'فريدريك أوغست بارتولدي'},
+    {q:'في أي مدينة توجد لوحة الموناليزا الأصلية؟',options:['باريس','روما','مدريد','لندن'],answer:'باريس'},
+    {q:'من ألّف مسرحية هاملت؟',options:['شكسبير','مولير','تشيخوف','إبسن'],answer:'شكسبير'},
+    {q:'ما هو اسم أشهر لوحة لسالفادور دالي؟',options:['الذاكرة الصامدة','الصرخة','نجوم الليل','العشاء الأخير'],answer:'الذاكرة الصامدة'},
+  ],
+};
+
+// ══ STATE ══
+let players=[], selA=null, selB=null, cRound=1, items=[], itemIdx=0;
+
+// ══ SETUP ══
+window.addPlayer=function(){
+  const n=document.getElementById('inp-name').value.trim();
+  if(!n){toast('أدخل اسم اللاعب ✋');return;}
+  if(players.length>=8){toast('الحد الأقصى 8 لاعبين');return;}
+  const cat=document.getElementById('inp-cat').value;
+  players.push({id:'p'+Date.now(),name:n,category:cat,squares:1,eliminated:false,color:COLORS[players.length%8]});
+  document.getElementById('inp-name').value='';
+  document.getElementById('inp-name').focus();
+  renderList();
+  document.getElementById('start-btn').disabled=players.length<4;
+  toast('تمت إضافة '+n+' ✅');
+};
+
+window.removePlayer=function(id){
+  players=players.filter(p=>p.id!==id);
+  renderList();
+  document.getElementById('start-btn').disabled=players.length<4;
+};
+
+function renderList(){
+  document.getElementById('p-cnt').textContent=players.length;
+  const el=document.getElementById('p-list');
+  if(!players.length){el.innerHTML='<p style="color:rgba(255,255,255,.28);text-align:center;padding:8px;font-size:.88rem">أضف 4 لاعبين على الأقل</p>';return;}
+  el.innerHTML=players.map((p,i)=>{
+    const cat=CATS[p.category];
+    return`<div class="pchip"><div class="dot" style="background:${COLORS[i%8]}"></div><div class="pn">${p.name}</div><div class="pc">${cat.icon} ${cat.label}</div><button class="rx" onclick="removePlayer('${p.id}')">×</button></div>`;
+  }).join('');
+}
+
+window.startGame=function(){
+  if(players.length<4){toast('أضف 4 لاعبين على الأقل');return;}
+  push({screen:'grid',players,round:cRound});
+  document.getElementById('pg-setup').classList.remove('on');
+  document.getElementById('pg-game').classList.add('on');
+  document.getElementById('nav-sub').textContent='اللعبة';
+  renderSel();
+  updateStatus();
+};
+
+// ══ SELECT ══
+function renderSel(){
+  const alive=players.filter(p=>!p.eliminated);
+  document.getElementById('ga').innerHTML=alive.map(p=>{
+    const c=CATS[p.category];
+    return`<div class="psbtn ${selA?.id===p.id?'sel':''}" onclick="pickA('${p.id}')"><div class="psn">${p.name}</div><div class="psc">${c.icon} ${c.label}</div><div class="pss">${p.squares} مربع</div></div>`;
+  }).join('');
+  if(selA){
+    document.getElementById('card-b').style.display='block';
+    document.getElementById('gb').innerHTML=alive.filter(p=>p.id!==selA.id).map(p=>{
+      const c=CATS[p.category];
+      return`<div class="psbtn ${selB?.id===p.id?'sel':''}" onclick="pickB('${p.id}')"><div class="psn">${p.name}</div><div class="psc">${c.icon} ${c.label}</div><div class="pss">${p.squares} مربع</div></div>`;
+    }).join('');
+  }
+}
+
+window.pickA=function(id){selA=players.find(p=>p.id===id);selB=null;document.getElementById('conf-btn').style.display='none';renderSel();};
+window.pickB=function(id){selB=players.find(p=>p.id===id);document.getElementById('conf-btn').style.display='block';renderSel();};
+
+window.doRand=function(){
+  const alive=players.filter(p=>!p.eliminated);
+  selA=alive[Math.floor(Math.random()*alive.length)];
+  selB=null;
+  push({screen:'rand',randResult:selA.name,players});
+  document.getElementById('card-b').style.display='block';
+  document.getElementById('conf-btn').style.display='none';
+  renderSel();
+  toast('تم اختيار: '+selA.name+' 🎉');
+};
+
+window.confirmDuel=function(){
+  if(!selA||!selB){toast('اختر اللاعبين أولاً');return;}
+  const cat=CATS[selB.category];
+  items=[...(CONTENT[selB.category]||[])].sort(()=>Math.random()-.5);
+  itemIdx=0;
+  // Push countdown first
+  push({screen:'countdown',duel:{pAid:selA.id,pBid:selB.id,nameA:selA.name,nameB:selB.name,catKey:selB.category},players});
+  setTimeout(()=>{
+    push({screen:'duel',duel:{pAid:selA.id,pBid:selB.id,catKey:selB.category},item:items[0],players});
+  },6500);
+  // Update controller UI
+  document.getElementById('c-pA').textContent=selA.name;
+  document.getElementById('c-pB').textContent=selB.name;
+  document.getElementById('c-cat').textContent=cat.icon+' '+cat.label;
+  document.getElementById('tb-l').textContent='▶️ '+selA.name;
+  document.getElementById('tb-r').textContent='▶️ '+selB.name;
+  document.getElementById('wn-a').textContent=selA.name;
+  document.getElementById('wn-b').textContent=selB.name;
+  const isImg=cat.type==='image';
+  document.getElementById('ctrl-img').style.display=isImg?'block':'none';
+  document.getElementById('ctrl-txt').style.display=isImg?'none':'block';
+  document.getElementById('img-tot').textContent=items.length;
+  document.getElementById('q-tot').textContent=items.length;
+  document.getElementById('img-cur').textContent=1;
+  document.getElementById('q-cur').textContent=1;
+  document.getElementById('ph-sel').style.display='none';
+  document.getElementById('ph-duel').style.display='block';
+};
+
+window.nextItem=function(){
+  itemIdx++;
+  if(itemIdx>=items.length){toast('انتهت العناصر!');itemIdx=items.length-1;return;}
+  document.getElementById('img-cur').textContent=itemIdx+1;
+  document.getElementById('q-cur').textContent=itemIdx+1;
+  push({screen:'next',duel:{pAid:selA?.id,pBid:selB?.id},item:items[itemIdx],players});
+};
+
+window.revealAns=function(){
+  const ans=items[itemIdx]?.answer||'؟';
+  push({screen:'reveal',answer:ans,players});
+  toast('الإجابة: '+ans);
+};
+
+window.setTimer=function(w){
+  push({screen:'timer',activeTimer:w,players});
+  const lb={left:'عداد '+selA?.name,right:'عداد '+selB?.name,both:'كلاهما يعملان',pause:'متوقف'};
+  toast(lb[w]||'');
+};
+
+window.declareWin=function(who){
+  const winner=who==='A'?selA:selB;
+  const loser=who==='A'?selB:selA;
+  loser.eliminated=true;
+  winner.squares+=loser.squares;
+  cRound++;
+  const updates=[{id:winner.id,squares:winner.squares,eliminated:false},{id:loser.id,squares:loser.squares,eliminated:true}];
+  updates.forEach(u=>{const p=players.find(x=>x.id===u.id);if(p){p.squares=u.squares;p.eliminated=u.eliminated;}});
+  push({screen:'win',players,round:cRound,winnerId:winner.id,loserId:loser.id});
+  toast('🎉 فاز '+winner.name+'!');
+  const alive=players.filter(p=>!p.eliminated);
+  if(alive.length===1){
+    setTimeout(()=>{
+      push({screen:'over',winnerName:winner.name,winnerSq:winner.squares,players});
+      document.getElementById('ph-duel').style.display='none';
+      document.getElementById('ph-over').style.display='block';
+    },1500);
+  } else {
+    setTimeout(()=>{
+      push({screen:'grid',players,round:cRound});
+      document.getElementById('ph-duel').style.display='none';
+      document.getElementById('ph-sel').style.display='block';
+      selA=null;selB=null;
+      document.getElementById('card-b').style.display='none';
+      document.getElementById('conf-btn').style.display='none';
+      updateStatus();
+      renderSel();
+    },1200);
+  }
+};
+
+window.resetGame=function(){
+  players=[];selA=null;selB=null;cRound=1;
+  push({screen:'waiting'});
+  document.getElementById('ph-over').style.display='none';
+  document.getElementById('ph-sel').style.display='block';
+  document.getElementById('pg-game').classList.remove('on');
+  document.getElementById('pg-setup').classList.add('on');
+  document.getElementById('nav-sub').textContent='إعداد اللعبة';
+  renderList();
+  document.getElementById('start-btn').disabled=true;
+};
+
+function updateStatus(){
+  const alive=players.filter(p=>!p.eliminated).length;
+  document.getElementById('c-alive').textContent=alive;
+  document.getElementById('c-round').textContent=cRound;
+}
+
+// ══ QR CODE ══
+window.openQR=function(){
+  const displayURL=window.location.href.replace('controller.html','display.html');
+  const modal=document.getElementById('qr-modal');
+  document.getElementById('qr-url-txt').textContent=displayURL;
+  const canvas=document.getElementById('qr-canvas');
+  canvas.width=200;canvas.height=200;
+  if(window.QRCode){
+    canvas.getContext('2d').clearRect(0,0,200,200);
+    new QRCode(document.createElement('div'),{
+      text:displayURL,width:200,height:200,
+      onRenderingEnd:(opt,dataURL)=>{
+        const img=new Image();img.onload=()=>canvas.getContext('2d').drawImage(img,0,0);img.src=dataURL;
+      }
+    });
+    // Simpler approach
+    const div=document.createElement('div');
+    new QRCode(div,{text:displayURL,width:200,height:200});
+    setTimeout(()=>{
+      const qrImg=div.querySelector('img');
+      if(qrImg){const img=new Image();img.onload=()=>canvas.getContext('2d').drawImage(img,0,0,200,200);img.src=qrImg.src;}
+    },300);
+  }
+  modal.classList.add('on');
+};
+window.closeQR=function(){document.getElementById('qr-modal').classList.remove('on');};
+
+// ══ TOAST ══
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('on');
+  if(toastT) clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('on'),2500);
+}
+
+// Enter key
+document.getElementById('inp-name').addEventListener('keypress',e=>{if(e.key==='Enter')window.addPlayer();});
+
+// Init
+push({screen:'waiting'});
+</script>
+</body>
+</html>
